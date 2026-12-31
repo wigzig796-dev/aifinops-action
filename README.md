@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: wigzig796-dev/aifinops-action@v1
         with:
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           fail-on-critical: "false" # Set to "true" to block merges on CRITICAL risks
 ```
 
