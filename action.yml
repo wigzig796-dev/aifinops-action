@@ -1,0 +1,46 @@
+name: "AI FinOps Gate"
+description: "Shift-left AI cost circuit breaker. Catch LLM calls in loops, unbounded retries, and missing agent guardrails on every PR."
+author: "wigzig796-dev"
+
+branding:
+  icon: "shield"
+  color: "orange"
+
+inputs:
+  github-token:
+    description: "GitHub token used to read PR file lists and post/update comments"
+    required: true
+    default: ${{ github.token }}
+  fail-on-critical:
+    description: "Fail the workflow (block merge) when CRITICAL cost risks are detected (local mode)"
+    required: false
+    default: "false"
+  api-key:
+    description: "(Optional) AI FinOps Cloud API key for real production traffic calibration & Slack overrides. Zero source code is ever sent."
+    required: false
+    default: ""
+  cloud-url:
+    description: "(Optional) Custom AI FinOps Cloud endpoint URL"
+    required: false
+    default: "https://api.aifinops.dev"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install dependencies
+      shell: bash
+      run: pip install --quiet --disable-pip-version-check -r ${{ github.action_path }}/requirements.txt
+
+    - name: Run AI FinOps Gate
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        FAIL_ON_CRITICAL: ${{ inputs.fail-on-critical }}
+        AIFINOPS_API_KEY: ${{ inputs.api-key }}
+        AIFINOPS_CLOUD_URL: ${{ inputs.cloud-url }}
+      run: python ${{ github.action_path }}/entrypoint.py
