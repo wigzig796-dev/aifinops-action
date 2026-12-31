@@ -3,6 +3,8 @@
 **Shift-left AI cost circuit breaker for GitHub Pull Requests.**  
 Catch LLM calls inside `for`/`while` loops, unbounded `@retry` decorators, and missing agent `max_iterations` **before** they merge—100% locally inside your GitHub Runner.
 
+![AI FinOps Gate PR Comment Example](assets/pr-comment-demo.png)
+
 ## ⚡ 30-Second Setup
 
 Create `.github/workflows/aifinops.yml` in your repository:
