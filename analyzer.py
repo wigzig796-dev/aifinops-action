@@ -151,8 +151,8 @@ class LLMFinOpsVisitor(ast.NodeVisitor):
                             rule="UNBOUNDED_RETRY",
                             model="unknown",
                             message=(
-                                f"LLM 호출 함수 `{node.name}`에 상한선 없는 `@{dec_name}` 데코레이터가 적용되었습니다. "
-                                "(`stop=stop_after_attempt(3)` 또는 `max_tries` 설정 필수)"
+                                f"Unbounded `@{dec_name}` on `{node.name}`. "
+                                "Add `stop=` or `max_tries`."
                             ),
                         )
                     )
@@ -184,8 +184,8 @@ class LLMFinOpsVisitor(ast.NodeVisitor):
                         rule="LLM_CALL_IN_LOOP",
                         model=model_name,
                         message=(
-                            f"Loop(depth={self.loop_depth}) 내부에서 LLM 호출(`{func_name}`)이 감지되었습니다. "
-                            "배치 처리(Batch API) 또는 캐싱 적용을 권장합니다."
+                            f"LLM call (`{func_name}`) in loop (depth={self.loop_depth}). "
+                            "Use batching/caching."
                         ),
                     )
                 )
@@ -198,7 +198,7 @@ class LLMFinOpsVisitor(ast.NodeVisitor):
                         severity="WARNING",
                         rule="MISSING_MAX_TOKENS",
                         model=model_name,
-                        message="출력 토큰 상한(`max_tokens`)이 설정되지 않아 예상치 못한 비용이 발생할 수 있습니다.",
+                        message="Missing `max_tokens` cap. Set an output token limit.",
                     )
                 )
 
@@ -236,7 +236,7 @@ class LLMFinOpsVisitor(ast.NodeVisitor):
         if func_name in AGENT_CALL_TARGETS:
             required_keys = AGENT_CALL_TARGETS[func_name]
             if not (kwarg_names & required_keys):
-                expected = " 또는 ".join(sorted(required_keys))
+                expected = " or ".join(sorted(required_keys))
                 self._add_finding(
                     Finding(
                         file_path=self.file_path,
@@ -244,10 +244,7 @@ class LLMFinOpsVisitor(ast.NodeVisitor):
                         severity="CRITICAL",
                         rule="MISSING_AGENT_MAX_ITERATIONS",
                         model="agent",
-                        message=(
-                            f"`{func_name}`에 반복 횟수 상한({expected})이 누락되었습니다. "
-                            "에이전트가 툴 호출 루프에 빠질 경우 API 비용이 무제한 발생할 수 있습니다."
-                        ),
+                        message=f"Missing {expected} on `{func_name}`.",
                     )
                 )
 
@@ -261,7 +258,7 @@ class LLMFinOpsVisitor(ast.NodeVisitor):
                         severity="CRITICAL",
                         rule="MISSING_AGENT_MAX_ITERATIONS",
                         model="agent",
-                        message="`Runner.run` 호출에 `max_turns` 상한이 지정되지 않았습니다.",
+                        message="Missing `max_turns` on `Runner.run`.",
                     )
                 )
 
