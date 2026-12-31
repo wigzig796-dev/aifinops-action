@@ -60,7 +60,7 @@ For teams managing production AI budgets across multiple repos, **AI FinOps Clou
 * **Slack 1-Click Budget Overrides:** Block risky PRs automatically, let CTOs/Tech Leads unlock merges from Slack with full audit logs.
 * **Zero Source Code Egress:** Even in Cloud mode, AST analysis runs locally in your GitHub Runner; only anonymized metadata is sent.
 
-👉 **[Reserve Early Access ($79/mo · 50% off for first 10 teams)](https://your-early-access-url.com?utm_source=readme)**
+👉 **[Reserve Early Access ($79/mo · 50% off for first 10 teams)](https://tally.so/r/Dq5bWj)**
 
 ## ⚠️ Disclaimer
 
