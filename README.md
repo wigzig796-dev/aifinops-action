@@ -1,11 +1,11 @@
-# 🛡️ AI FinOps Gate
+# AI FinOps Gate
 
-Shift-left AI cost circuit breaker for GitHub Pull Requests.  
-Catch LLM calls inside `for`/`while` loops, unbounded `@retry` decorators, and missing agent `max_iterations` **before they merge**—100% locally inside your GitHub Runner.
+A GitHub Action that checks pull requests for LLM code that can run up your bill.  
+Catch LLM calls inside `for`/`while` loops, unbounded `@retry` decorators, and missing agent `max_iterations` **before they merge**. Analysis runs inside your GitHub Runner.
 
 ![AI FinOps Gate PR Comment Demo](assets/pr-comment-demo.png)
 
-## ⚡ 30-Second Setup
+## 30-Second Setup
 
 Create `.github/workflows/aifinops.yml` in your repository:
 
@@ -31,16 +31,16 @@ jobs:
           fail-on-critical: "false" # Set to "true" to block merges on CRITICAL risks
 ```
 
-## 🔍 What It Catches
+## What It Catches
 
 | Rule | Severity | Description |
 | :--- | :--- | :--- |
-| `LLM_CALL_IN_LOOP` | 🔴 CRITICAL | Direct LLM SDK or custom wrapper call inside `for` / `async for` / `while` loops |
-| `UNBOUNDED_RETRY` | 🔴 CRITICAL | `@retry` / `@on_exception` on LLM functions without `stop` / `max_tries` |
-| `MISSING_AGENT_MAX_ITERATIONS` | 🔴 CRITICAL | `AgentExecutor`, `Agent`, `ConversableAgent`, `Runner` missing loop caps |
-| `MISSING_MAX_TOKENS` | 🟡 WARNING | Direct SDK call missing `max_tokens` / `max_completion_tokens` / `max_output_tokens` |
+| `LLM_CALL_IN_LOOP` | CRITICAL | Direct LLM SDK or custom wrapper call inside `for` / `async for` / `while` loops |
+| `UNBOUNDED_RETRY` | CRITICAL | `@retry` / `@on_exception` on LLM functions without `stop` / `max_tries` |
+| `MISSING_AGENT_MAX_ITERATIONS` | CRITICAL | `AgentExecutor`, `Agent`, `ConversableAgent`, `Runner` missing loop caps |
+| `MISSING_MAX_TOKENS` | WARNING | Direct SDK call missing `max_tokens` / `max_completion_tokens` / `max_output_tokens` |
 
-## 🛠️ Silencing False Positives & Custom Wrappers
+## Silencing False Positives & Custom Wrappers
 
 - **Inline ignore:** Add `# aifinops: ignore` (or `# aifinops: ignore[LLM_CALL_IN_LOOP]`) on the line or line above.
 - **Custom wrappers:** Add `.aifinops.yml` at your repo root:
@@ -51,18 +51,11 @@ custom_llm_functions:
   - call_claude
 ```
 
-## ☁️ AI FinOps Cloud (Early Access)
+## Planned
 
-The open-source GitHub Action is 100% free and runs locally forever.  
-For teams managing production AI budgets across multiple repos, AI FinOps Cloud adds:
+The Action is free and open source (MIT). Multi-repo and Slack support is planned, not built yet. If you'd use it, [leave your email here](https://tally.so/r/Dq5bWj).
 
-- **Real Production Traffic Calibration:** Read-only OpenAI/Anthropic Usage API sync — see exact expected monthly bill delta, not static guesses.
-- **Slack 1-Click Budget Overrides:** Block risky PRs automatically, let CTOs/Tech Leads unlock merges from Slack with full audit logs.
-- **Zero Source Code Egress:** Even in Cloud mode, AST analysis runs locally in your GitHub Runner; only anonymized metadata is sent.
-
-👉 **[Reserve Early Access ($79/mo · 50% off for first 10 teams)](https://tally.so/r/Dq5bWj)**
-
-## ⚠️ Disclaimer
+## Disclaimer
 
 - **Best-Effort Static Analysis:** AI FinOps Gate uses static AST analysis to detect common LLM cost anti-patterns. It does not guarantee the detection of every possible cost risk, nor is it immune to false positives.
 - **Estimates Only:** All cost projections are non-binding estimates based on public model pricing (sourced from LiteLLM, MIT Licensed) and static/historical assumptions.

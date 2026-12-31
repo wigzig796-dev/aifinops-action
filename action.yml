@@ -1,5 +1,5 @@
 name: "AI FinOps Gate"
-description: "Shift-left AI cost circuit breaker. Catch LLM calls in loops, unbounded retries, and missing agent guardrails on every PR."
+description: "Checks PRs for costly LLM code. Catches LLM calls in loops, unbounded retries, and missing agent guardrails on every PR."
 author: "wigzig796-dev"
 
 branding:
@@ -15,14 +15,6 @@ inputs:
     description: "Fail the workflow (block merge) when CRITICAL cost risks are detected (local mode)"
     required: false
     default: "false"
-  api-key:
-    description: "(Optional) AI FinOps Cloud API key for real production traffic calibration & Slack overrides. Zero source code is ever sent."
-    required: false
-    default: ""
-  cloud-url:
-    description: "(Optional) Custom AI FinOps Cloud endpoint URL"
-    required: false
-    default: "https://api.aifinops.dev"
 
 runs:
   using: "composite"
@@ -41,6 +33,4 @@ runs:
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         FAIL_ON_CRITICAL: ${{ inputs.fail-on-critical }}
-        AIFINOPS_API_KEY: ${{ inputs.api-key }}
-        AIFINOPS_CLOUD_URL: ${{ inputs.cloud-url }}
       run: python ${{ github.action_path }}/entrypoint.py

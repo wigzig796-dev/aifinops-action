@@ -3,7 +3,7 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import List
 
 import httpx
 
@@ -28,50 +28,6 @@ async def get_changed_py_files(
         for f in resp.json()
         if f["filename"].endswith(".py") and f.get("status") != "removed"
     ]
-
-
-async def evaluate_with_cloud(
-    client: httpx.AsyncClient,
-    cloud_url: str,
-    api_key: str,
-    repo: str,
-    pr_number: int,
-    head_sha: str,
-    findings: List[Finding],
-) -> Optional[Tuple[str, bool]]:
-    """소스코드 원문은 절대 보내지 않고 메타데이터만 Cloud로 전송합니다."""
-    metadata_payload = {
-        "repo": repo,
-        "pr_number": pr_number,
-        "head_sha": head_sha,
-        "findings": [
-            {
-                "file_path": f.file_path,
-                "line": f.line,
-                "severity": f.severity,
-                "rule": f.rule,
-                "model": f.model or "unknown",
-            }
-            for f in findings
-        ],
-    }
-
-    try:
-        resp = await client.post(
-            f"{cloud_url.rstrip('/')}/v1/evaluate",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json=metadata_payload,
-            timeout=15.0,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        return data["markdown_comment"], bool(data.get("should_block", False))
-    except Exception as e:
-        print(f"[AI FinOps] Cloud sync failed ({e}). Falling back to local mode.", file=sys.stderr)
-        return None
 
 
 async def format_comment(findings: List[Finding], pricing: PricingEngine) -> str:
@@ -107,9 +63,7 @@ async def format_comment(findings: List[Finding], pricing: PricingEngine) -> str
         "> **100% Local Execution:** Zero source code left your GitHub Runner. Static estimates use LiteLLM live pricing (1,000 in / 500 out tokens; 10x multiplier for loops). Use `# aifinops: ignore` to silence intentional calls.",
         "",
         "---",
-        "💡 **Want exact monthly cost impact instead of static 1k/10k guesses?**  ",
-        "Connect read-only OpenAI/Anthropic usage APIs + Slack 1-click budget override approvals for your team.  ",
-        "👉 **[Join AI FinOps Cloud Early Access ($79/mo · 50% off for first 10 teams)](https://your-early-access-url.com?utm_source=pr_comment)**",
+        "Multi-repo and Slack support is planned. [Leave your email](https://tally.so/r/Dq5bWj) if you'd use it.",
     ])
 
     return "\n".join(lines)
@@ -144,9 +98,6 @@ async def main() -> None:
     event_path = os.getenv("GITHUB_EVENT_PATH", "")
     repo = os.getenv("GITHUB_REPOSITORY", "")
     fail_on_critical = os.getenv("FAIL_ON_CRITICAL", "false").lower() == "true"
-    api_key = os.getenv("AIFINOPS_API_KEY", "").strip()
-    cloud_url = os.getenv("AIFINOPS_CLOUD_URL", "https://api.aifinops.dev")
-
     if not event_path or not Path(event_path).exists():
         print("[AI FinOps] Not running inside a GitHub Pull Request event. Exiting.")
         return
@@ -158,7 +109,6 @@ async def main() -> None:
         return
 
     pr_number = pr["number"]
-    head_sha = pr["head"]["sha"]
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
@@ -176,20 +126,9 @@ async def main() -> None:
                 source_code = path.read_text(encoding="utf-8", errors="ignore")
                 all_findings.extend(analyze_python_code(file_path, source_code))
 
-        should_block = False
-        comment_body = None
-
-        if api_key:
-            cloud_res = await evaluate_with_cloud(
-                client, cloud_url, api_key, repo, pr_number, head_sha, all_findings
-            )
-            if cloud_res:
-                comment_body, should_block = cloud_res
-
-        if comment_body is None:
-            comment_body = await format_comment(all_findings, pricing)
-            has_critical = any(f.severity == "CRITICAL" for f in all_findings)
-            should_block = has_critical and fail_on_critical
+        comment_body = await format_comment(all_findings, pricing)
+        has_critical = any(f.severity == "CRITICAL" for f in all_findings)
+        should_block = has_critical and fail_on_critical
 
         await upsert_pr_comment(client, repo, pr_number, comment_body, headers)
 
