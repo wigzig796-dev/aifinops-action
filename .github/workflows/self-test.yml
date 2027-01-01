@@ -13,6 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify sample_agent fixture findings
+        run: |
+          python -c "import analyzer; p='tests/fixtures/sample_agent.py'; src=open(p,encoding='utf-8').read(); lines=src.splitlines(); fs=analyzer.analyze_python_code(p,src,analyzer.load_config('.aifinops.yml')); rules={f.rule for f in fs}; expected={'UNBOUNDED_RETRY','MISSING_MAX_TOKENS','LLM_CALL_IN_LOOP','MISSING_AGENT_MAX_ITERATIONS'}; assert expected.issubset(rules), f'missing: {expected - rules}'; ign=[i+1 for i,l in enumerate(lines) if 'aifinops: ignore' in l]; assert not (set(ign) & {f.line for f in fs}), f'ignored leaked: {ign}'; print('OK:', sorted(rules))"
       - uses: ./
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}

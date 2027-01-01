@@ -1,0 +1,16 @@
+version: 1
+policy_id: finops-default
+
+static_rules:
+  fail_on: [LLM_CALL_IN_LOOP, UNBOUNDED_RETRY]
+  warn_on: [MISSING_AGENT_MAX_ITERATIONS, MISSING_MAX_TOKENS]
+
+runtime:
+  mode: shadow # shadow | enforce
+  session_hard_cap_usd: 5.00
+  retry_breaker:
+    max_consecutive_errors: 3
+    same_prompt_hash_limit: 4
+  tenants:
+    default:
+      daily_cap_usd: 150.00
