@@ -1,10 +1,10 @@
-﻿import openai
+import openai
+from tenacity import retry
 
-client = openai.OpenAI()
-
-def run_batch(items):
+@retry
+def call_llm(items):
     for item in items:
-        client.chat.completions.create(
+        openai.chat.completions.create(
             model="gpt-4o",
             messages=[{"role": "user", "content": item}]
         )
